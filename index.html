@@ -56,18 +56,19 @@ section.card{font-size:3.7cqw;line-height:1.35;gap:.35em;padding-block:16cqw}.ca
 <script>
 const $=i=>document.getElementById(i);
 document.body.style.overflow='hidden';
-$('cover').onclick=()=>{$('cover').classList.add('open');setTimeout(()=>$('cover').hidden=true,1100)};
+$('cover').onclick=()=>{if(Date.now()-last<600){last=Date.now();return}$('cover').classList.add('open');setTimeout(()=>$('cover').hidden=true,1100)};
 $('zl').onclick=e=>{e.preventDefault();const s=$('letter').style,z=!s.width;s.width=z?'200%':'';s.maxWidth=z?'none':'';$('zl').style.cssText=z?'display:block;width:100%;overflow:auto':''};
 $('cp').onclick=async e=>{try{await navigator.clipboard.writeText('Royal Bengal Room, '+$('ad').textContent);e.target.textContent='Address copied'}catch(x){e.target.textContent='Press and hold the address to copy'}};
 const bd=document.querySelector('.band').src;
 document.querySelectorAll('section:not(.art)').forEach(p=>{p.querySelectorAll('.band').forEach(i=>i.remove());for(const c of['band','band low']){const i=new Image();i.src=bd;i.alt='';i.className=c;p.append(i)}});
-const pg=[...document.querySelectorAll('section')];let n=0,x0=null,swiped=false;
+const pg=[...document.querySelectorAll('section')];let n=0,x0=null,swiped=false,taps=0,last=0;
 pg.forEach((p,i)=>p.style.zIndex=pg.length-i);
-function go(d){n=Math.min(pg.length-1,Math.max(0,n+d));pg.forEach((p,i)=>{p.classList.toggle('turned',i<n);p.inert=i!==n})}go(0);
+function restart(){n=0;go(0);const c=$('cover');c.hidden=false;c.offsetWidth;c.classList.remove('open')}
+function go(d){if(d>0&&n===pg.length-1){restart();return}n=Math.min(pg.length-1,Math.max(0,n+d));pg.forEach((p,i)=>{p.classList.toggle('turned',i<n);p.inert=i!==n})}go(0);
 const mn=document.querySelector('main');
 mn.onpointerdown=e=>{x0=e.clientX;swiped=false};
 mn.onpointerup=e=>{if(x0!==null&&Math.abs(e.clientX-x0)>50){swiped=true;go(e.clientX<x0?1:-1)}x0=null};
-mn.addEventListener('click',e=>{if(swiped||e.target.closest('a,button'))return;const r=mn.getBoundingClientRect();go(e.clientX-r.left<r.width*.25?-1:1)});
+mn.addEventListener('click',e=>{if(swiped||e.target.closest('a,button'))return;const t0=Date.now();taps=t0-last<350?taps+1:1;last=t0;if(taps>=3){restart();return}const r=mn.getBoundingClientRect();go(e.clientX-r.left<r.width*.25?-1:1)});
 onkeydown=e=>{if(!$('cover').hidden)return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)};
 function t(){let x=Math.max(0,(Date.parse('2027-01-30T18:00:00+05:30')-Date.now())/1000|0);$('d').textContent=x/86400|0;$('h').textContent=x/3600%24|0;$('m').textContent=x/60%60|0;$('s').textContent=x%60}t();setInterval(t,1000);
 </script></body></html>
